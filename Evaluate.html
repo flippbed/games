@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #eef2f3; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #quiz-container { background: white; padding: 2.5rem; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 550px; border-top: 8px solid #3498db; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
+        .question { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #34495e; line-height: 1.4; }
+        .options-grid { display: grid; gap: 12px; }
+        .option-btn { padding: 15px; border: 2px solid #dcdde1; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; font-size: 1.1rem; transition: 0.2s; }
+        .option-btn:hover:not([disabled]) { border-color: #3498db; background-color: #f7f9fb; transform: translateY(-2px); }
+        .correct { background-color: #2ecc71 !important; border-color: #27ae60 !important; color: white; }
+        .wrong { background-color: #e74c3c !important; border-color: #c0392b !important; color: white; }
+        #feedback { margin-top: 20px; font-weight: bold; text-align: center; font-size: 1.2rem; min-height: 30px; }
+        #score-board { text-align: center; margin-top: 25px; font-size: 1.3rem; color: #2c3e50; font-weight: bold; border-top: 1px solid #eee; padding-top: 15px; }
+        #next-btn { width: 100%; margin-top: 20px; padding: 15px; border: none; border-radius: 10px; background-color: #3498db; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Evaluation</h1>
+    <div id="game-area">
+        <div id="question-text" class="question"></div>
+        <div id="options-list" class="options-grid"></div>
+        <div id="feedback"></div>
+        <div id="score-board">Score: 0</div>
+        <button id="next-btn" onclick="loadNext()">Next Question ➔</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "What of the following is invented by China?",
+            o: ["Chalk, Pen, Bags", "Compass, Paper, Silk cloths", "Computer, mobile, radio", "Planes, Car, Train"],
+            a: 1 // B
+        },
+        {
+            q: "Which word does mean “આવજો”?",
+            o: ["Kimigayo", "Ikiben", "Qin", "Syonara"],
+            a: 3 // D
+        },
+        {
+            q: "What does the largest star on the Chinese flag represent?",
+            o: ["The workers", "The Emperor", "The Communist Party", "Peace"],
+            a: 2 // C
+        },
+        {
+            q: "The traditional dress of Japan is called:",
+            o: ["KIMONO", "KINOMI", "KIYOMI", "KIMANI"],
+            a: 0 // A
+        },
+        {
+            q: "“I HAVE FIVE STARS IN MY FLAG” — WHO AM I?",
+            o: ["India", "China", "Japan", "France"],
+            a: 1 // B
+        },
+        {
+            q: "Japan is known as the country of the rising sun because….",
+            o: ["It sees sunrise first in eastern side", "It worships the Sun as God", "There is red sun in its flag", "All the above"],
+            a: 3 // D
+        }
+    ];
+
+    let currentQ = 0;
+    let totalScore = 0;
+
+    function init() {
+        const q = questions[currentQ];
+        document.getElementById('question-text').innerText = `${currentQ + 1}. ${q.q}`;
+        const list = document.getElementById('options-list');
+        list.innerHTML = '';
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('next-btn').style.display = 'none';
+
+        q.o.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => validate(idx, btn);
+            list.appendChild(btn);
+        });
+    }
+
+    function validate(idx, btn) {
+        const correctIdx = questions[currentQ].a;
+        const btns = document.querySelectorAll('.option-btn');
+        const feedback = document.getElementById('feedback');
+        
+        btns.forEach(b => b.disabled = true);
+
+        if (idx === correctIdx) {
+            totalScore += 5;
+            btn.classList.add('correct');
+            feedback.innerHTML = "✅ Great Job! +5 Points";
+            feedback.style.color = "#27ae60";
+        } else {
+            btn.classList.add('wrong');
+            btns[correctIdx].classList.add('correct');
+            feedback.innerHTML = "❌ Not quite! Keep learning.";
+            feedback.style.color = "#c0392b";
+        }
+
+        document.getElementById('score-board').innerText = `Score: ${totalScore}`;
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function loadNext() {
+        currentQ++;
+        if (currentQ < questions.length) {
+            init();
+        } else {
+            document.getElementById('game-area').innerHTML = `
+                <div style="text-align:center;">
+                    <h2>Lesson Completed!</h2>
+                    <p style="font-size: 1.6rem;">Final Score: <strong>${totalScore} / 30</strong></p>
+                    <p>Excellent work on 'The Colors of My Nation'!</p>
+                    <button class="option-btn" style="width:100%; text-align:center;" onclick="location.reload()">Play Again</button>
+                </div>
+            `;
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
